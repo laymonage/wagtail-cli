@@ -95,7 +95,7 @@ func (c *Client) do(call func() (*http.Response, error)) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if c.verbose {
 		c.dump(resp)

@@ -79,15 +79,15 @@ func (ts *TypeSchema) checkRequired(body map[string]any) error {
 
 // splitField parses "key:value" on the first colon. The value may contain colons.
 func splitField(raw string) (key, val string, err error) {
-	idx := strings.IndexByte(raw, ':')
-	if idx < 0 {
+	key, val, found := strings.Cut(raw, ":")
+	if !found {
 		return "", "", fmt.Errorf("invalid --field %q: expected key:value", raw)
 	}
-	key = strings.TrimSpace(raw[:idx])
+	key = strings.TrimSpace(key)
 	if key == "" {
 		return "", "", fmt.Errorf("invalid --field %q: empty key", raw)
 	}
-	return key, raw[idx+1:], nil
+	return key, val, nil
 }
 
 // coerce converts a string value to the field's primitive type. On a parse failure for

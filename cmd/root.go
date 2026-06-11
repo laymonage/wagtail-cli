@@ -66,8 +66,7 @@ func Execute() {
 
 // exitCodeFor maps an error to a process exit code by inspecting *client.APIError.
 func exitCodeFor(err error) int {
-	var apiErr *client.APIError
-	if errors.As(err, &apiErr) {
+	if apiErr, ok := errors.AsType[*client.APIError](err); ok {
 		switch apiErr.StatusCode {
 		case 401:
 			return exitAuth

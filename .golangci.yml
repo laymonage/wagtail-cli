@@ -1,0 +1,33 @@
+# golangci-lint configuration.
+#
+# Run locally with:  golangci-lint run
+# (install: https://golangci-lint.run/welcome/install/)
+#
+# Kept high-signal on purpose: staticcheck (which bundles the "modernize" checks that
+# catch things like strings.Cut over Index+slice, or the maps package over hand-written
+# copy loops) plus govet and misspell. We deliberately omit opinionated style linters
+# (e.g. revive) that fight Go/cobra conventions and produce churn.
+version: "2"
+
+linters:
+  enable:
+    - staticcheck
+    - govet
+    - misspell
+  settings:
+    errcheck:
+      # Writes to stdout / an in-memory tabwriter can't meaningfully fail or be
+      # recovered from; the tabwriter surfaces real errors via Flush, which we do check.
+      exclude-functions:
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+  exclusions:
+    paths:
+      # The generated API client is not ours to lint.
+      - internal/api
+
+formatters:
+  enable:
+    - gofmt
+    - goimports

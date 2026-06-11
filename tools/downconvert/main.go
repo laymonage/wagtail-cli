@@ -13,6 +13,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 )
 
@@ -117,9 +118,7 @@ func collapseNullable(members []any, schema map[string]any, kw string) bool {
 		return false
 	}
 	delete(schema, kw)
-	for k, val := range nonNull[0] {
-		schema[k] = val
-	}
+	maps.Copy(schema, nonNull[0])
 	schema["nullable"] = true
 	return true
 }

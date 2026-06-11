@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 	"text/tabwriter"
 
 	"golang.org/x/term"
@@ -74,24 +75,14 @@ type Table struct {
 	Rows    [][]string
 }
 
-// Table writes t as an aligned, tab-separated table. Header row is included.
+// Table writes t as an aligned, tab-separated table. The header row is included.
+// Rows are tab-joined and written line by line; the tabwriter buffers everything, so
+// Flush is the single point where a write error surfaces.
 func (w *Writer) Table(t Table) error {
 	tw := tabwriter.NewWriter(w.out, 0, 4, 2, ' ', 0)
-	for i, col := range t.Columns {
-		if i > 0 {
-			fmt.Fprint(tw, "\t")
-		}
-		fmt.Fprint(tw, col)
-	}
-	fmt.Fprintln(tw)
+	fmt.Fprintln(tw, strings.Join(t.Columns, "\t"))
 	for _, row := range t.Rows {
-		for i, cell := range row {
-			if i > 0 {
-				fmt.Fprint(tw, "\t")
-			}
-			fmt.Fprint(tw, cell)
-		}
-		fmt.Fprintln(tw)
+		fmt.Fprintln(tw, strings.Join(row, "\t"))
 	}
 	return tw.Flush()
 }

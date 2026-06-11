@@ -156,10 +156,15 @@ func writeTOML(path string, mode fs.FileMode, v any) error {
 	if err != nil {
 		return err
 	}
-	defer f.Close()
 	// Ensure mode is applied even when the file pre-existed.
 	if err := f.Chmod(mode); err != nil {
+		_ = f.Close()
 		return err
 	}
-	return toml.NewEncoder(f).Encode(v)
+	if err := toml.NewEncoder(f).Encode(v); err != nil {
+		_ = f.Close()
+		return err
+	}
+	// Check Close: for a file we wrote, it can report a deferred flush error.
+	return f.Close()
 }
