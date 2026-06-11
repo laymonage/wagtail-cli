@@ -1,0 +1,9 @@
+# Generated files — produced by `go generate ./...`, committed for build convenience.
+# linguist-generated collapses them in GitHub diffs and excludes them from language
+# stats. See generate.go for the pipeline.
+
+# oapi-codegen output from the down-converted OpenAPI spec.
+internal/api/api_gen.go linguist-generated=true
+
+# Down-converted 3.0 spec emitted by tools/downconvert from the source api/openapi.json.
+api/openapi-3.0.json linguist-generated=true
