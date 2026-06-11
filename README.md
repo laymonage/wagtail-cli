@@ -83,11 +83,45 @@ For scripting and agent error handling:
 
 ## Development
 
+The CLI is written in Go; the Python packaging is managed with
+[uv](https://docs.astral.sh/uv/).
+
 ```sh
+# Go: the CLI itself
 go build -o wagtail-cli .   # build
 go test ./...               # test
 go generate ./...           # regenerate the API client (see below)
+
+# Python packaging: build an installable wheel (compiles the Go binary via the
+# custom Hatchling build hook and bundles it onto PATH).
+uv build --wheel            # -> dist/wagtail_cli-<ver>-py3-none-<platform>.whl
+uv sync                     # set up the Python-side dev environment (no Go compile)
+uv run ruff check .         # lint the Python (build hook + stub)
+uv run ruff format .        # format the Python
 ```
+
+To try the wheel in a throwaway environment:
+
+```sh
+uv venv /tmp/wcli && uv pip install --python /tmp/wcli dist/*.whl
+/tmp/wcli/bin/wagtail-cli --version
+```
+
+### Packaging
+
+The wheel is **platform-specific** (`py3-none-<platform>`) — ABI-agnostic but tied to
+one OS/arch, since it carries a compiled Go binary rather than Python code. The build
+hook (`hatch_build.py`) compiles `wagtail-cli` for the host platform by default; set
+the standard Go `GOOS`/`GOARCH` env vars to cross-compile (e.g.
+`GOOS=linux GOARCH=amd64 uv build --wheel`). The binary is installed as a
+[shared script](https://hatch.pypa.io/latest/plugins/builder/wheel/) so it lands in the
+environment's `bin/` (`Scripts/` on Windows). No sdist is published — building from
+source requires the Go toolchain.
+
+The version is defined once, as `__version__` in `wagtail_cli/__init__.py`. Hatchling
+reads it (`[tool.hatch.version]`) for the wheel/metadata, and the build hook injects
+the same value into the Go binary via `-ldflags`, so `wagtail-cli --version` always
+matches the wheel.
 
 ### Code generation
 
@@ -119,7 +153,10 @@ CI verifies `go generate ./...` produces no diff.
 
 1. ✅ Read path: auth, schema, pages list/get.
 2. ✅ Write path (primitives): pages create/update/delete/publish/unpublish.
-3. Rich text fields, then StreamField authoring from the CLI.
-4. Images (multipart upload) and snippets.
-5. Python wheel packaging + cross-platform CI.
-6. Optional delegation from Wagtail core's `wagtail` command (`wagtail api ...`).
+3. ✅ Python wheel packaging — bundle the Go binary into a platform-specific wheel,
+   installable locally (`pip install`), so the whole approach is proven end-to-end
+   before more API surface is added.
+4. Rich text fields, then StreamField authoring from the CLI.
+5. Images (multipart upload) and snippets.
+6. Cross-platform build matrix + CI (publish wheels per OS/arch).
+7. Optional delegation from Wagtail core's `wagtail` command (`wagtail api ...`).

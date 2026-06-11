@@ -1,0 +1,70 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "wagtail-cli"
+dynamic = ["version"]
+description = "Command-line client for the Wagtail CMS API v3"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "BSD-3-Clause"
+authors = [{ name = "Wagtail" }]
+keywords = ["wagtail", "cms", "cli", "api"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Go",
+]
+
+[project.urls]
+Homepage = "https://wagtail.org"
+
+# Single source of truth for the version: wagtail_cli/__init__.py's __version__.
+# The build hook injects this same value into the Go binary via ldflags
+# (self.metadata.version), so `wagtail-cli --version` matches the wheel version.
+[tool.hatch.version]
+path = "wagtail_cli/__init__.py"
+
+# The wheel's importable Python package is a thin stub; the real payload is the
+# compiled Go binary, placed onto PATH via shared-scripts by the custom build hook.
+[tool.hatch.build.targets.wheel]
+packages = ["wagtail_cli"]
+
+# Custom build hook (hatch_build.py): compiles the Go binary, wires it into the wheel
+# as a shared script, and marks the wheel platform-specific. Configuration is dynamic,
+# so there is nothing to set here beyond enabling the hook.
+[tool.hatch.build.targets.wheel.hooks.custom]
+
+# No sdist: the package cannot be built from source without the Go toolchain, so we
+# ship wheels only. (A source build would need Go and the generated client.)
+[tool.hatch.build.targets.sdist]
+exclude = ["*"]
+
+# The project is managed with uv. Build a wheel with `uv build --wheel`; the custom
+# build hook compiles the Go binary and bundles it. The dev group holds Python-side
+# tooling only — the CLI itself is built and tested with the Go toolchain.
+[dependency-groups]
+dev = ["hatchling", "ruff"]
+
+[tool.uv]
+# Don't install the project itself into the dev environment: it requires the Go
+# toolchain to build, and `uv sync` shouldn't trigger a Go compile. Build explicitly
+# with `uv build` instead.
+package = false
+
+# Ruff handles Python formatting and linting. Run `uv run ruff format` and
+# `uv run ruff check`. The Python surface is small (the build hook + a stub package).
+[tool.ruff]
+target-version = "py310"
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "I",   # isort (import sorting)
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+]

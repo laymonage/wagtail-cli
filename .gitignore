@@ -16,3 +16,6 @@
 *.egg-info/
 __pycache__/
 *.whl
+
+# uv / virtualenvs
+.venv/
