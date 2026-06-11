@@ -8,11 +8,11 @@ import (
 
 // PageType describes one entry from GET /schema/ (see testdata/fixtures/schema_list.json).
 type PageType struct {
-	Type               string   `json:"type"`
-	VerboseName        string   `json:"verbose_name"`
-	AllowedParentTypes []string `json:"allowed_parent_types"`
+	Type                string   `json:"type"`
+	VerboseName         string   `json:"verbose_name"`
+	AllowedParentTypes  []string `json:"allowed_parent_types"`
 	AllowedSubpageTypes []string `json:"allowed_subpage_types"`
-	FieldsSummary      []string `json:"fields_summary"`
+	FieldsSummary       []string `json:"fields_summary"`
 }
 
 // ListPageTypes returns the page types known to the API.

@@ -5,8 +5,9 @@ Written in Go, shipped (eventually) as a platform-specific Python wheel so Pytho
 developers can `pip install` it.
 
 > **Status:** early development. The read path (auth, schema discovery, listing and
-> retrieving pages) is implemented. Write operations, images/snippets, and packaging
-> are planned — see [the plan](#roadmap).
+> retrieving pages) and the page write path (create/update/delete/publish, primitive
+> fields) are implemented. Rich text and StreamField authoring, images/snippets, and
+> packaging are planned — see [the roadmap](#roadmap).
 
 ## Quick start
 
@@ -22,6 +23,17 @@ wagtail-cli api schema blog.BlogPage
 wagtail-cli api pages list --limit 10
 wagtail-cli api pages list --type blog.BlogPage --status live
 wagtail-cli api pages get 62
+
+# Create, update, publish, and delete pages
+# --parent accepts a page id or a url path; field values are coerced to the
+# page type's primitive types using its schema.
+wagtail-cli api pages create blog.BlogPage --parent /blog/ --title "Hello" \
+  --field introduction:"A short intro"
+wagtail-cli api pages create blog.BlogPage --parent 61 --title "Hello" --publish
+wagtail-cli api pages update 62 --title "Edited title"
+wagtail-cli api pages publish 62
+wagtail-cli api pages unpublish 62
+wagtail-cli api pages delete 62 --yes
 ```
 
 ## Output: human or JSON
@@ -106,7 +118,8 @@ CI verifies `go generate ./...` produces no diff.
 ## Roadmap
 
 1. ✅ Read path: auth, schema, pages list/get.
-2. Write path (primitives first): create/update/delete/publish; then rich text, then StreamField.
-3. Images (multipart upload) and snippets.
-4. Python wheel packaging + cross-platform CI.
-5. Optional delegation from Wagtail core's `wagtail` command (`wagtail api ...`).
+2. ✅ Write path (primitives): pages create/update/delete/publish/unpublish.
+3. Rich text fields, then StreamField authoring from the CLI.
+4. Images (multipart upload) and snippets.
+5. Python wheel packaging + cross-platform CI.
+6. Optional delegation from Wagtail core's `wagtail` command (`wagtail api ...`).

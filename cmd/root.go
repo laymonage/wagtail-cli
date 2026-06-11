@@ -18,13 +18,13 @@ import (
 
 // Exit codes, mirroring wagapi's convention so agents can branch on failure class.
 const (
-	exitOK        = 0
-	exitUsage     = 2 // bad flags/args (cobra default)
-	exitAuth      = 3 // not authenticated / 401
-	exitNotFound  = 4 // 404
+	exitOK         = 0
+	exitUsage      = 2 // bad flags/args (cobra default)
+	exitAuth       = 3 // not authenticated / 401
+	exitNotFound   = 4 // 404
 	exitValidation = 5 // 422 validation error
-	exitAPI       = 6 // other API error
-	exitRuntime   = 7 // local/runtime error (config, network, decode)
+	exitAPI        = 6 // other API error
+	exitRuntime    = 7 // local/runtime error (config, network, decode)
 )
 
 // Persistent flag values, bound on the root command.

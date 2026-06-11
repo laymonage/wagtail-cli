@@ -3,6 +3,7 @@ package client
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 
 	"github.com/wagtail/wagtail-cli/internal/api"
@@ -60,6 +61,55 @@ func (c *Client) GetPage(ctx context.Context, id int) (json.RawMessage, error) {
 		return nil, err
 	}
 	return json.RawMessage(body), nil
+}
+
+// CreatePage posts a new page. The body must include "type" and "parent"; callers
+// build the field map via internal/schema. Returns the raw created-page JSON.
+func (c *Client) CreatePage(ctx context.Context, body map[string]any) (json.RawMessage, error) {
+	raw, err := c.doJSON(ctx, http.MethodPost, "/api/v3/pages/", body)
+	if err != nil {
+		return nil, err
+	}
+	return json.RawMessage(raw), nil
+}
+
+// PatchPage applies a partial update (PATCH) to a page. Returns the raw updated JSON.
+func (c *Client) PatchPage(ctx context.Context, id int, body map[string]any) (json.RawMessage, error) {
+	raw, err := c.doJSON(ctx, http.MethodPatch, fmt.Sprintf("/api/v3/pages/%d/", id), body)
+	if err != nil {
+		return nil, err
+	}
+	return json.RawMessage(raw), nil
+}
+
+// DeletePage deletes a page by id.
+func (c *Client) DeletePage(ctx context.Context, id int) error {
+	_, err := c.do(func() (*http.Response, error) {
+		return c.gen.WagtailWriteApiEndpointsPagesDeletePage(ctx, id)
+	})
+	return err
+}
+
+// PublishPage publishes a page by id, returning the raw response.
+func (c *Client) PublishPage(ctx context.Context, id int) (json.RawMessage, error) {
+	raw, err := c.do(func() (*http.Response, error) {
+		return c.gen.WagtailWriteApiEndpointsPagesPublishPage(ctx, id)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return json.RawMessage(raw), nil
+}
+
+// UnpublishPage unpublishes a page by id, returning the raw response.
+func (c *Client) UnpublishPage(ctx context.Context, id int) (json.RawMessage, error) {
+	raw, err := c.do(func() (*http.Response, error) {
+		return c.gen.WagtailWriteApiEndpointsPagesUnpublishPage(ctx, id)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return json.RawMessage(raw), nil
 }
 
 // strPtr returns a pointer to s, or nil if s is empty (so it's omitted from the query).

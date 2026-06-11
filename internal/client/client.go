@@ -9,7 +9,9 @@
 package client
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -23,6 +25,8 @@ import (
 // Client is the high-level API client used by commands.
 type Client struct {
 	gen     *api.Client
+	http    *http.Client
+	origin  string
 	token   string
 	verbose bool
 }
@@ -58,6 +62,8 @@ func New(baseURL, token string, opts ...Option) (*Client, error) {
 		return nil, err
 	}
 	c.gen = gen
+	c.origin = origin
+	c.http = http.DefaultClient
 	return c, nil
 }
 
@@ -103,6 +109,33 @@ func (c *Client) do(call func() (*http.Response, error)) ([]byte, error) {
 		return nil, parseAPIError(resp.StatusCode, body)
 	}
 	return body, nil
+}
+
+// doJSON sends a request with an optional JSON body to origin+path and returns the
+// response body on success. It exists because the create/update operations have no
+// requestBody in the OpenAPI spec, so the generated client offers no body-accepting
+// method; we construct the request ourselves while reusing the same auth, logging, and
+// error handling as do(). path must be absolute (e.g. "/api/v3/pages/").
+func (c *Client) doJSON(ctx context.Context, method, path string, body any) ([]byte, error) {
+	var reader io.Reader
+	if body != nil {
+		buf, err := json.Marshal(body)
+		if err != nil {
+			return nil, fmt.Errorf("encoding request body: %w", err)
+		}
+		reader = bytes.NewReader(buf)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, c.origin+path, reader)
+	if err != nil {
+		return nil, err
+	}
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	if err := c.authEditor(ctx, req); err != nil {
+		return nil, err
+	}
+	return c.do(func() (*http.Response, error) { return c.http.Do(req) })
 }
 
 // dump writes the request line and response to stderr for debugging, redacting the

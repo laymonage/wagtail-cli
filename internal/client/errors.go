@@ -19,10 +19,10 @@ import (
 // most specific field available.
 type APIError struct {
 	StatusCode int
-	Code       string            // ninja "error" slug, when present (e.g. "validation_error")
-	Detail     string            // "detail" or "message" text
-	Fields     map[string]any    // field-keyed validation errors, when present
-	Raw        json.RawMessage   // the undecoded body, for --verbose / debugging
+	Code       string          // ninja "error" slug, when present (e.g. "validation_error")
+	Detail     string          // "detail" or "message" text
+	Fields     map[string]any  // field-keyed validation errors, when present
+	Raw        json.RawMessage // the undecoded body, for --verbose / debugging
 }
 
 func (e *APIError) Error() string {
