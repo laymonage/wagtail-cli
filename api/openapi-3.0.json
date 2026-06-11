@@ -1,0 +1,1121 @@
+{
+  "components": {
+    "schemas": {
+      "TokenRequest": {
+        "properties": {
+          "password": {
+            "title": "Password",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "TokenRequest",
+        "type": "object"
+      },
+      "TokenResponse": {
+        "properties": {
+          "token": {
+            "title": "Token",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "username"
+        ],
+        "title": "TokenResponse",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "WagtailTokenAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "",
+    "title": "Wagtail Write API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.0.3",
+  "paths": {
+    "/api/v3/auth/token/": {
+      "post": {
+        "operationId": "wagtail_write_api_endpoints_auth_obtain_token",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "summary": "Obtain Token",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v3/images/": {
+      "get": {
+        "operationId": "wagtail_write_api_endpoints_images_list_images",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "title": "Search",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "List Images",
+        "tags": [
+          "images"
+        ]
+      },
+      "post": {
+        "operationId": "wagtail_write_api_endpoints_images_upload_image",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "title": "File",
+                    "type": "string"
+                  },
+                  "title": {
+                    "default": "",
+                    "title": "Title",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "title": "MultiPartBodyParams",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "Upload Image",
+        "tags": [
+          "images"
+        ]
+      }
+    },
+    "/api/v3/images/{image_id}/": {
+      "delete": {
+        "operationId": "wagtail_write_api_endpoints_images_delete_image",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "image_id",
+            "required": true,
+            "schema": {
+              "title": "Image Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "Delete Image",
+        "tags": [
+          "images"
+        ]
+      },
+      "get": {
+        "operationId": "wagtail_write_api_endpoints_images_get_image",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "image_id",
+            "required": true,
+            "schema": {
+              "title": "Image Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "Get Image",
+        "tags": [
+          "images"
+        ]
+      },
+      "patch": {
+        "operationId": "wagtail_write_api_endpoints_images_update_image",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "image_id",
+            "required": true,
+            "schema": {
+              "title": "Image Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "Update Image",
+        "tags": [
+          "images"
+        ]
+      }
+    },
+    "/api/v3/pages/": {
+      "get": {
+        "operationId": "wagtail_write_api_endpoints_pages_list_pages",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "parent",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "title": "Parent",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "descendant_of",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "title": "Descendant Of",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "title": "Search",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "title": "Order",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "slug",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "path",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "title": "Path",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "List Pages",
+        "tags": [
+          "pages"
+        ]
+      },
+      "post": {
+        "operationId": "wagtail_write_api_endpoints_pages_create_page",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "Create Page",
+        "tags": [
+          "pages"
+        ]
+      }
+    },
+    "/api/v3/pages/{page_id}/": {
+      "delete": {
+        "operationId": "wagtail_write_api_endpoints_pages_delete_page",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "page_id",
+            "required": true,
+            "schema": {
+              "title": "Page Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "Delete Page",
+        "tags": [
+          "pages"
+        ]
+      },
+      "get": {
+        "operationId": "wagtail_write_api_endpoints_pages_get_page",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "page_id",
+            "required": true,
+            "schema": {
+              "title": "Page Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "title": "Version",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "rich_text_format",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "title": "Rich Text Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "Get Page",
+        "tags": [
+          "pages"
+        ]
+      },
+      "patch": {
+        "operationId": "wagtail_write_api_endpoints_pages_update_page",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "page_id",
+            "required": true,
+            "schema": {
+              "title": "Page Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "Update Page",
+        "tags": [
+          "pages"
+        ]
+      }
+    },
+    "/api/v3/pages/{page_id}/copy/": {
+      "post": {
+        "operationId": "wagtail_write_api_endpoints_pages_copy_page",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "page_id",
+            "required": true,
+            "schema": {
+              "title": "Page Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "Copy Page",
+        "tags": [
+          "pages"
+        ]
+      }
+    },
+    "/api/v3/pages/{page_id}/move/": {
+      "post": {
+        "operationId": "wagtail_write_api_endpoints_pages_move_page",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "page_id",
+            "required": true,
+            "schema": {
+              "title": "Page Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "Move Page",
+        "tags": [
+          "pages"
+        ]
+      }
+    },
+    "/api/v3/pages/{page_id}/publish/": {
+      "post": {
+        "operationId": "wagtail_write_api_endpoints_pages_publish_page",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "page_id",
+            "required": true,
+            "schema": {
+              "title": "Page Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "Publish Page",
+        "tags": [
+          "pages"
+        ]
+      }
+    },
+    "/api/v3/pages/{page_id}/revisions/": {
+      "get": {
+        "operationId": "wagtail_write_api_endpoints_pages_list_revisions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "page_id",
+            "required": true,
+            "schema": {
+              "title": "Page Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "List Revisions",
+        "tags": [
+          "pages"
+        ]
+      }
+    },
+    "/api/v3/pages/{page_id}/revisions/{revision_id}/": {
+      "get": {
+        "operationId": "wagtail_write_api_endpoints_pages_get_revision",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "page_id",
+            "required": true,
+            "schema": {
+              "title": "Page Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "revision_id",
+            "required": true,
+            "schema": {
+              "title": "Revision Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "Get Revision",
+        "tags": [
+          "pages"
+        ]
+      }
+    },
+    "/api/v3/pages/{page_id}/unpublish/": {
+      "post": {
+        "operationId": "wagtail_write_api_endpoints_pages_unpublish_page",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "page_id",
+            "required": true,
+            "schema": {
+              "title": "Page Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "Unpublish Page",
+        "tags": [
+          "pages"
+        ]
+      }
+    },
+    "/api/v3/schema/": {
+      "get": {
+        "operationId": "wagtail_write_api_endpoints_schema_discovery_list_page_types",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "List Page Types",
+        "tags": [
+          "schema"
+        ]
+      }
+    },
+    "/api/v3/schema/snippets/": {
+      "get": {
+        "operationId": "wagtail_write_api_endpoints_schema_discovery_list_snippet_types",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "List Snippet Types",
+        "tags": [
+          "schema"
+        ]
+      }
+    },
+    "/api/v3/schema/snippets/{type_str}/": {
+      "get": {
+        "operationId": "wagtail_write_api_endpoints_schema_discovery_get_snippet_type_schema",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "type_str",
+            "required": true,
+            "schema": {
+              "title": "Type Str",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "Get Snippet Type Schema",
+        "tags": [
+          "schema"
+        ]
+      }
+    },
+    "/api/v3/schema/{type_str}/": {
+      "get": {
+        "operationId": "wagtail_write_api_endpoints_schema_discovery_get_page_type_schema",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "type_str",
+            "required": true,
+            "schema": {
+              "title": "Type Str",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "Get Page Type Schema",
+        "tags": [
+          "schema"
+        ]
+      }
+    },
+    "/api/v3/snippets/": {
+      "get": {
+        "operationId": "wagtail_write_api_endpoints_snippets_list_snippets",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "type",
+            "required": true,
+            "schema": {
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "title": "Search",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "List Snippets",
+        "tags": [
+          "snippets"
+        ]
+      },
+      "post": {
+        "operationId": "wagtail_write_api_endpoints_snippets_create_snippet",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "Create Snippet",
+        "tags": [
+          "snippets"
+        ]
+      }
+    },
+    "/api/v3/snippets/{snippet_id}/": {
+      "delete": {
+        "operationId": "wagtail_write_api_endpoints_snippets_delete_snippet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "snippet_id",
+            "required": true,
+            "schema": {
+              "title": "Snippet Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": true,
+            "schema": {
+              "title": "Type",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "Delete Snippet",
+        "tags": [
+          "snippets"
+        ]
+      },
+      "get": {
+        "operationId": "wagtail_write_api_endpoints_snippets_get_snippet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "snippet_id",
+            "required": true,
+            "schema": {
+              "title": "Snippet Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": true,
+            "schema": {
+              "title": "Type",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "Get Snippet",
+        "tags": [
+          "snippets"
+        ]
+      },
+      "patch": {
+        "operationId": "wagtail_write_api_endpoints_snippets_update_snippet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "snippet_id",
+            "required": true,
+            "schema": {
+              "title": "Snippet Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": true,
+            "schema": {
+              "title": "Type",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "WagtailTokenAuth": []
+          }
+        ],
+        "summary": "Update Snippet",
+        "tags": [
+          "snippets"
+        ]
+      }
+    }
+  },
+  "servers": []
+}

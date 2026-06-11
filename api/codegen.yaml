@@ -1,0 +1,13 @@
+# oapi-codegen configuration for the generated low-level API client.
+#
+# Input is api/openapi-3.0.json — the down-converted (3.1 -> 3.0) spec produced by
+# `go run ./tools/downconvert` (see tools/gen.go). We generate only the typed models
+# and the raw HTTP client; everything user-facing is wrapped by internal/client with
+# friendly names, so the verbose operationId-derived method names here stay internal.
+package: api
+output: internal/api/api_gen.go
+generate:
+  models: true
+  client: true
+output-options:
+  skip-prune: false
