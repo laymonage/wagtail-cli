@@ -2,8 +2,8 @@
 // Wagtail API v3. See cmd/ for the command tree.
 package main
 
-import "github.com/wagtail/wagtail-cli/cmd"
+import "github.com/wagtail/wagtail-cli/cmd/root"
 
 func main() {
-	cmd.Execute()
+	root.Execute()
 }
